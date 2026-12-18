@@ -5,7 +5,7 @@
   isolation: isolate;
   /* Extend up beneath the transparent header so both share one ground. */
   margin-top: calc(-1 * var(--header-space));
-  padding-block: calc(var(--header-space) + 18px) 38px;
+  padding-block: calc(var(--header-space) + 10px) 26px;
   background: radial-gradient(ellipse at 58% 20%, #efebe3, transparent 65%), linear-gradient(110deg, #c9c5ba, #ded9ce 54%, #c6c2b7);
 }
 .signature-hero::before {
@@ -24,18 +24,17 @@
   pointer-events: none;
   background: linear-gradient(0deg, #e5e0d6, #e5e0d600 40%);
 }
-.signature-intro, .signature-stage, .signature-bottom {
+.signature-stage, .signature-bottom {
   width: min(calc(100% - var(--gutter) * 2), 1440px);
   margin-inline: auto;
 }
-.signature-intro { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
 .signature-stage { position: relative; height: clamp(500px, 66svh, 760px); isolation: isolate; }
 .signature-wordmark { position: absolute; inset: 17% 1% auto; display: flex; justify-content: center; margin: 0; container-type: inline-size; }
 .signature-wordmark .wordmark-name { font-size: 26cqw; line-height: 1.12; }
 .signature-wordmark .wordmark-signature { margin-top: -1.4cqw; margin-right: .1em; font-size: clamp(28px, 4cqw, 64px); }
-/* Phones carry "Clothing" outside the wordmark, in front of the looks (see the 600px rules). */
+/* On phones the signature sits below the artwork, clear of the look controls. */
 .signature-mobile-label { display: none; }
-/* A single readable signature and an unbroken photograph keep the tailoring in proportion. */
+/* The signature stays readable while the photograph is composed from angled slices. */
 :is(.signature-wordmark .wordmark-signature, .signature-mobile-label) {
   font-family: var(--font-fashion-serif), Georgia, serif;
   font-style: italic;
@@ -45,21 +44,72 @@
   text-transform: none;
   color: var(--accent);
 }
-.signature-portrait { position: relative; z-index: 1; width: min(64%, 720px); height: 100%; margin-inline: auto; container-type: size; }
+.signature-portrait {
+  position: relative;
+  z-index: 1;
+  width: min(64%, 720px);
+  height: 100%;
+  margin-inline: auto;
+  container-type: size;
+  clip-path: inset(-22px -24px -10px);
+}
 .signature-cut {
+  --slice-gap: .4px;
   position: absolute;
-  bottom: 0;
+  bottom: 22px;
   left: 50%;
-  width: min(100cqw, calc(100cqh * var(--ratio)));
+  width: min(calc(100cqw - 28px), calc((100cqh - 44px) * var(--ratio)));
   aspect-ratio: var(--ratio);
   translate: -50% 0;
   opacity: 0;
   visibility: hidden;
-
 }
-.signature-cut.is-active { opacity: 1; visibility: visible; animation: signature-look-reveal .45s ease; }
-@keyframes signature-look-reveal { from { opacity: 0; } }
-.signature-cut img { object-fit: contain; }
+.signature-cut:is(.is-entering, .is-holding, .is-exiting) { z-index: 2; opacity: 1; visibility: visible; }
+/* Fine seams at rest; the pieces separate only during the wardrobe transition. */
+.signature-panel {
+  --panel-x: 0px; --panel-y: 0px; --panel-angle: 0deg;
+  --drift: -2px; --angle-drift: 0deg;
+  position: absolute;
+  inset: 0;
+  opacity: 1;
+  transform: translate(var(--panel-x), var(--panel-y)) rotate(var(--panel-angle));
+  transform-origin: 50% 65%;
+}
+.signature-slice { position: absolute; inset: 0; }
+.signature-slice img { object-fit: contain; object-position: center bottom; }
+.signature-panel--1 {
+  --enter-angle: -5deg;
+  --exit-angle: -4deg;
+}
+.signature-panel--2 {
+  --enter-angle: 2deg;
+  --exit-angle: 2deg;
+}
+.signature-panel--3 {
+  --enter-angle: 5deg;
+  --exit-angle: 4deg;
+}
+.signature-cut.is-entering .signature-panel { animation: signature-panel-reveal var(--look-enter, 1100ms) cubic-bezier(.16, 1, .3, 1) both; }
+.signature-cut.is-holding .signature-panel { animation: signature-panel-float 6s ease-in-out infinite; }
+/* Every slice starts together; its trajectory follows its own diagonal seam. */
+.signature-cut.is-exiting .signature-panel { animation: signature-panel-exit var(--look-exit, 760ms) cubic-bezier(.55, 0, .8, .3) both; }
+.signature-portrait[data-resting="true"] .is-holding .signature-panel { animation: none; }
+.signature-portrait[data-in-view="false"] .signature-panel { animation-play-state: paused; }
+@keyframes signature-panel-reveal {
+  from { opacity: 0; transform: translate(var(--enter-x), var(--enter-y)) rotate(var(--enter-angle)); }
+  28% { opacity: 1; }
+  to { opacity: 1; transform: translate(var(--panel-x), var(--panel-y)) rotate(var(--panel-angle)); }
+}
+@keyframes signature-panel-float {
+  0%, 100% { transform: translate(var(--panel-x), var(--panel-y)) rotate(var(--panel-angle)); }
+  50% { transform: translate(var(--panel-x), calc(var(--panel-y) + var(--drift))) rotate(calc(var(--panel-angle) + var(--angle-drift))); }
+}
+@keyframes signature-panel-exit {
+  0% { opacity: 1; transform: translate(var(--panel-x), var(--panel-y)) rotate(var(--panel-angle)); }
+  35% { opacity: .9; }
+  100% { opacity: 0; transform: translate(var(--exit-x), var(--exit-y)) rotate(var(--exit-angle)); }
+}
+.signature-look-arrow { display: none; }
 .signature-portrait::after {
   content: "";
   position: absolute;
@@ -81,69 +131,58 @@
 .signature-look-track { position: relative; display: block; width: 100%; height: 2px; overflow: hidden; background: #24251f26; transition: background .2s; }
 .signature-look-step:hover .signature-look-track { background: #24251f59; }
 .signature-look-fill { position: absolute; inset: 0; background: var(--ink); transform: scaleX(0); transform-origin: left; }
-.signature-look-step[aria-current] .signature-look-fill { animation: signature-look-progress 7s linear forwards; }
-.signature-looks[data-paused="true"] .signature-look-fill { animation-play-state: paused; }
+.signature-looks[data-phase="holding"] .signature-look-step[aria-current] .signature-look-fill { animation: signature-look-progress var(--look-hold, 5000ms) linear forwards; }
+.signature-looks[data-paused="true"] .signature-look-step[aria-current] .signature-look-fill { animation: none; transform: scaleX(1); }
 .signature-look-toggle { display: inline-flex; align-items: center; justify-content: center; width: 44px; min-height: 44px; margin-left: -8px; transition: color .2s; }
 .signature-look-toggle:hover { color: var(--accent); }
 @keyframes signature-look-progress { to { transform: scaleX(1); } }
 @keyframes signature-look-name { from { opacity: 0; transform: translateY(6px); } }
 
 @media (prefers-reduced-motion: reduce) {
-  .signature-cut.is-active { animation: none; }
+  .signature-cut { animation: none; }
   .signature-look-name { animation: none; }
+  .signature-cut .signature-panel { animation: none; }
+  .signature-cut.is-exiting { visibility: hidden; }
   /* No autoplay: the looks change only when chosen. */
   .signature-look-step[aria-current] .signature-look-fill { animation: none; transform: scaleX(1); }
   .signature-look-toggle { display: none; }
 }
-.signature-side-note { position: absolute; left: 0; bottom: 40px; writing-mode: vertical-rl; font-size: 12px; letter-spacing: .16em; }
-.signature-bottom { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 28px; border-top: 1px solid var(--line); padding-top: 24px; margin-top: 20px; }
-.signature-bottom > p { margin: 0; font-size: 18px; line-height: 1.5; }
-.signature-bottom > p em { font-family: var(--font-fashion-serif), Georgia, serif; font-size: 25px; }
-.signature-credit { justify-self: end; font-size: 12px; letter-spacing: .12em; line-height: 1.9; }
-@media (max-width: 1100px) {
-  .signature-credit { display: none; }
-  .signature-bottom { grid-template-columns: 1fr auto; }
-}
+.signature-bottom { display: flex; justify-content: center; align-items: center; gap: 28px; border-top: 1px solid var(--line); padding-top: 16px; margin-top: 12px; }
 @media (max-width: 900px) {
-  .signature-stage { height: 560px; }
+  .signature-stage { height: 540px; }
   .signature-portrait { width: 82%; }
   .signature-wordmark { top: 23%; }
   .signature-bottom { gap: 20px; }
-  .signature-bottom > p { font-size: 16px; }
   .signature-bottom .hero-actions { gap: 16px; }
 }
 @media (max-width: 600px) {
-  .signature-hero { padding-block: calc(var(--header-space) + 16px) 32px; }
-  .signature-intro { gap: 0 20px; align-items: start; }
-  .signature-intro > .eyebrow { max-width: 145px; font-size: 12px; line-height: 1.6; }
-  .signature-intro .campaign-link { max-width: 145px; font-size: 13px; gap: 10px; padding-top: 0; }
-  .signature-stage { height: clamp(390px, 124vw, 520px); margin-top: 12px; padding-bottom: 26px; }
-  /* A cover layout: "DanDee." runs across the top as a masthead and the looks start lower,
-     so only heads cross the letters. "Clothing" signs off bottom-right, in front of the image. */
-  .signature-wordmark { top: 0; inset-inline: 0; }
+  .signature-hero { padding-block: calc(var(--header-space) + 8px) 20px; }
+  .signature-stage { height: clamp(390px, 57svh, 500px); margin-top: 4px; padding: 0; }
+  .signature-wordmark { top: 24%; inset-inline: 0; }
   .signature-wordmark .wordmark-signature { display: none; }
-  .signature-portrait { position: absolute; inset: 11vw 0 66px; width: auto; height: auto; margin: 0; }
-  .signature-stage .signature-mobile-label { display: block; position: absolute; z-index: 2; right: .1em; bottom: 30px; font-size: 30px; }
-  .signature-side-note { display: none; }
-  .signature-looks { top: auto; bottom: -16px; gap: 6px; }
-  .signature-look-name { min-width: 0; font-size: 11px; }
-  .signature-look-step { width: min(20px, calc(88px / var(--count, 4))); }
-  .signature-bottom { grid-template-columns: 1fr; gap: 18px; margin-top: 16px; padding-top: 20px; }
-  .signature-bottom > p { font-size: 17px; }
-  .signature-bottom > p br { display: none; }
-  .signature-bottom > p em { font-size: 23px; margin-left: 5px; }
-  .signature-bottom .hero-actions { gap: 12px 24px; }
-}
-@media (max-width: 380px) {
-  .signature-stage .signature-mobile-label { font-size: 26px; }
+  .signature-portrait { position: absolute; inset: 0 0 60px; width: auto; height: auto; margin: 0; }
+  .signature-cut { --slice-gap: .3px; bottom: 18px; width: min(calc(100cqw - 16px), calc((100cqh - 36px) * var(--ratio))); }
+  .signature-looks { inset: auto 0 0; height: 48px; display: grid; grid-template-columns: minmax(0, 1fr) 44px 44px 44px; align-items: center; gap: 4px; }
+  .signature-look-name { min-width: 0; gap: 8px; font-size: 11px; letter-spacing: .1em; line-height: 1.4; }
+  .signature-look-index { flex-shrink: 0; }
+  .signature-look-steps { display: none; }
+  .signature-look-arrow { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border: 1px solid #24251f30; border-radius: 50%; }
+  .signature-look-arrow:active { background: #24251f0d; }
+  .signature-look-toggle { margin: 0; border: 1px solid #24251f30; border-radius: 50%; }
+  .signature-bottom { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; margin-top: 8px; padding-top: 14px; }
+  .signature-bottom .signature-mobile-label { display: block; justify-self: end; font-size: 27px; }
+  .signature-bottom .hero-actions { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 20px; }
+  .signature-bottom .primary-button { min-height: 52px; padding: 14px 12px; }
+  .signature-bottom .text-button { min-height: 48px; }
 }
 @media (max-width: 360px) {
-  .signature-intro { gap: 4px 12px; }
-  .signature-intro > .eyebrow { max-width: 130px; }
-  .signature-intro .campaign-link { max-width: 130px; }
-  .signature-stage { height: 390px; }
-  .signature-bottom .hero-actions { gap: 10px 18px; }
-  .signature-bottom .primary-button { padding-inline: 16px; }
+  .signature-stage { height: clamp(350px, 54svh, 410px); }
+  .signature-bottom .signature-mobile-label { font-size: 24px; }
+  .signature-bottom .hero-actions { gap: 16px; }
+  .signature-bottom .primary-button, .signature-bottom .text-button { font-size: 13px; }
+}
+@media (max-width: 600px) and (prefers-reduced-motion: reduce) {
+  .signature-looks { grid-template-columns: minmax(0, 1fr) 44px 44px; }
 }
 
 /* Nocturne becomes a campaign chapter rather than another homepage. */
@@ -259,6 +298,8 @@
 .world-card {
   display: block;
   position: relative;
+  width: 100%;
+  min-width: 0;
   min-height: clamp(530px, 63svh, 760px);
   overflow: hidden;
   isolation: isolate;
@@ -510,37 +551,52 @@
   .world-detail-visual { min-height: 640px; }
   .world-editorial { max-width: 640px; grid-template-columns: minmax(0, 1fr); padding-block: 50px; }
 }
+/* Phone layouts: image-led sections with their own readable text and controls. */
 @media (max-width: 600px) {
-  .nocturne-section { min-height: 810px; padding-top: 340px; padding-bottom: 24px; }
-  .nocturne-background img { object-position: 74% top; }
-  .nocturne-background::after { background: linear-gradient(0deg, #10130f, #10130fec 28%, #10130f66 62%, #10130f00 90%); }
-  .nocturne-content { width: 100%; padding-block: 0 32px; }
-  .nocturne-content h2 { font-size: clamp(42px, 12vw, 60px); margin-block: 22px; }
-  .nocturne-content p { font-size: 16px; }
-  .nocturne-footer > span { font-size: 12px; letter-spacing: .09em; }
-  .nocturne-footer .campaign-link { font-size: 14px; }
-  .worlds-section { padding-block: 56px 48px; }
-  .section-heading { padding-bottom: 32px; }
-  .section-heading h2 { font-size: clamp(44px, 11.5vw, 60px); }
-  .worlds-grid { gap: 10px; }
-  .world-card { min-height: 440px; }
-  .world-card-copy { left: 14px; right: 14px; bottom: 20px; }
-  .world-card-copy > .eyebrow { display: none; }
-  .world-card-copy h3 { font-size: clamp(40px, 10vw, 56px); margin-bottom: 18px; }
-  .world-card-link { width: 100%; min-height: 60px; font-size: 14px; padding: 10px; gap: 6px; text-align: left; line-height: 1.4; }
-  .world-card-link > span { font-size: 18px; }
-  .editorial-section { padding-block: 48px 54px; }
-  .editorial-content h2 { font-size: clamp(48px, 13vw, 64px); }
-  .editorial-art figcaption > span { max-width: 230px; font-size: 12px; line-height: 1.7; }
-  .world-detail, .world-editorial { gap: 32px; }
-  .world-detail-content h1 { font-size: clamp(68px, 20vw, 96px); }
-  .world-detail-content > p { font-size: 17px; }
-  .world-detail-visual { min-height: 0; aspect-ratio: 3/4; }
+  .nocturne-section { display: block; min-height: 0; padding: 0; }
+  .nocturne-background { position: relative; inset: auto; z-index: 0; width: 100%; aspect-ratio: 1.05; }
+  .nocturne-background img { object-position: 77% top; }
+  .nocturne-background::after { background: linear-gradient(0deg, #141612, transparent 45%); }
+  .nocturne-content { width: auto; padding: 20px var(--gutter) 32px; }
+  .nocturne-content > .eyebrow { font-size: 11px; letter-spacing: .14em; }
+  .nocturne-content h2 { font-size: clamp(42px, 11.5vw, 58px); margin: 20px 0; }
+  .nocturne-content p { font-size: 16px; line-height: 1.6; margin: 20px 0 26px; }
+  .nocturne-footer { margin-inline: var(--gutter); padding-block: 18px 24px; gap: 8px; }
+  .nocturne-footer > span { font-size: 11px; letter-spacing: .1em; }
+  .nocturne-footer .campaign-link { width: 100%; justify-content: space-between; font-size: 14px; }
+  .worlds-section { padding-block: 48px; }
+  .section-heading { padding-bottom: 28px; }
+  .section-heading > .eyebrow { font-size: 11px; }
+  .section-heading h2 { font-size: clamp(43px, 11.5vw, 60px); }
+  .worlds-grid { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  .world-card { min-height: 400px; aspect-ratio: 4 / 5; }
+  .world-card-copy { left: 24px; right: 24px; bottom: 24px; }
+  .world-card-copy > .eyebrow { display: block; font-size: 11px; }
+  .world-card-copy h3 { font-size: 60px; margin: 12px 0 20px; }
+  .world-card-link { width: auto; min-height: 48px; padding: 12px 16px; gap: 24px; font-size: 14px; }
+  .editorial-section { padding-block: 44px 48px; gap: 32px; }
+  .editorial-content > .eyebrow { font-size: 11px; }
+  .editorial-content h2 { font-size: clamp(46px, 12vw, 64px); margin: 22px 0; }
+  .editorial-content > p { margin-block: 20px 24px; line-height: 1.7; }
+  .editorial-content .hero-actions { gap: 10px 22px; }
+  .editorial-art figcaption { align-items: start; padding-top: 12px; gap: 4px; }
+  .editorial-art figcaption > span { width: 100%; max-width: none; font-size: 10px; line-height: 1.6; }
+  .world-detail { gap: 0; padding-block: 12px 40px; }
+  .world-detail-content { display: contents; }
+  .world-detail .breadcrumb { grid-row: 1; min-height: 44px; margin-bottom: 12px; }
+  .world-detail-content > .eyebrow { grid-row: 2; font-size: 11px; }
+  .world-detail-content h1 { grid-row: 3; font-size: clamp(58px, 17vw, 82px); line-height: .95; margin: 18px 0 28px; }
+  .world-detail-visual { grid-row: 4; min-height: 0; aspect-ratio: 4 / 5; }
+  .world-detail-content > p { grid-row: 5; max-width: none; margin: 24px 0; font-size: 17px; line-height: 1.6; }
+  .world-detail-content .hero-actions { grid-row: 6; display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .world-detail-content .text-button { justify-content: center; }
+  .world-editorial { padding-block: 40px 48px; gap: 28px; }
+  .world-editorial h2 { font-size: 56px; }
+  .world-editorial-image { aspect-ratio: 4 / 3; }
+  .world-editorial-image img { object-position: 72% top; }
 }
 @media (max-width: 360px) {
-  .worlds-grid { grid-template-columns: minmax(0, 1fr); gap: 16px; }
-  .world-card { min-height: 460px; }
-  .world-card-copy { left: 24px; right: 24px; bottom: 24px; }
-  .world-card-copy h3 { font-size: 56px; }
-  .world-card-link { width: auto; min-height: 48px; gap: 24px; padding-inline: 16px; }
+  .world-card-copy { left: 20px; right: 20px; bottom: 20px; }
+  .world-card-copy h3 { font-size: 54px; }
+  .world-card-copy > .eyebrow { letter-spacing: .1em; }
 }

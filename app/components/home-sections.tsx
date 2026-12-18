@@ -2,32 +2,27 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import SignatureLooks from "./signature-looks";
+import SignatureLooks, { type Look } from "./signature-looks";
+import { useState } from "react";
 import { useStorefront, Wordmark } from "./storefront-shell";
 
 export default function HomeSections() {
-  const { openStory, openCampaign } = useStorefront();
+  const { openStory, openCampaign, openLook } = useStorefront();
+  const [selectedLook, setSelectedLook] = useState<Look | null>(null);
 
   return (
     <main id="main-home" tabIndex={-1}>
       <section className="signature-hero" aria-label="Introducing DanDee Clothing">
-        <div className="signature-intro">
-          <span className="eyebrow">AN INDEPENDENT POINT OF VIEW</span>
-          <a className="campaign-link" href="#campaign">Discover the campaign <span aria-hidden="true">+</span></a>
-        </div>
         <div className="signature-stage">
-          <h1 className="signature-wordmark" aria-label="DanDee Clothing"><Wordmark hero /></h1>
-          <SignatureLooks />
-          <span className="signature-side-note" aria-hidden="true">INDIVIDUAL BY NATURE.</span>
-          <span className="signature-mobile-label" aria-hidden="true">Clothing</span>
+          <h1 className="signature-wordmark" aria-label="Dandee Clothing"><Wordmark hero /></h1>
+          <SignatureLooks onLookChange={setSelectedLook} />
         </div>
         <div className="signature-bottom">
-          <p>Less ordinary.<br /><em>More you.</em></p>
+          <span className="signature-mobile-label" aria-hidden="true">Clothing</span>
           <div className="hero-actions">
             <a className="primary-button" href="#worlds">Explore the worlds</a>
-            <button className="text-button" onClick={() => openCampaign("signature")}>View the look</button>
+            <button className="text-button" onClick={() => selectedLook ? openLook(selectedLook) : openCampaign("signature")}>View the look</button>
           </div>
-          <span className="signature-credit">FOR HIM. FOR HER.<br />FOR YOURSELF.</span>
         </div>
       </section>
 
@@ -41,7 +36,7 @@ export default function HomeSections() {
             src="/images/dandee-nocturne.webp"
             alt="The DanDee campaign: a young man and woman in dark tailored layers, lit by a beam of afternoon light."
             fill
-            sizes="100vw"
+            sizes="(max-width: 600px) 150vw, 100vw"
           />
         </div>
         <div className="nocturne-content">
@@ -94,7 +89,7 @@ export default function HomeSections() {
                 alt=""
                 fill
                 quality={90}
-                sizes="(max-width: 360px) 90vw, (max-width: 900px) 46vw, 700px"
+                sizes="(max-width: 600px) 100vw, (max-width: 900px) 46vw, 700px"
               />
             </div>
             <div className="world-card-copy">
@@ -116,7 +111,7 @@ export default function HomeSections() {
                 alt=""
                 fill
                 quality={90}
-                sizes="(max-width: 360px) 90vw, (max-width: 900px) 46vw, 700px"
+                sizes="(max-width: 600px) 100vw, (max-width: 900px) 46vw, 700px"
               />
             </div>
             <div className="world-card-copy">

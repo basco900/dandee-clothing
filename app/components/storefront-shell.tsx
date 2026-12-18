@@ -5,9 +5,12 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { searchDestinations } from "../lib/site-search";
+import navbarLogo from "../../public/brand/dandee-logo-navbar.png";
 
-type Panel = "story" | "bag" | "search" | "menu" | "campaign";
+type Panel = "story" | "menu" | "campaign" | "search" | "bag";
 export type Campaign = "signature" | "nocturne" | "editorial";
+type CampaignDetail = { title: string; image: string; alt: string; caption: string; landscape: boolean };
+type FashionLook = { name: string; src: string; alt: string };
 const campaigns = {
   signature: {
     title: "The DanDee expression.",
@@ -35,6 +38,7 @@ const campaigns = {
 const StorefrontContext = createContext<{
   openStory: () => void;
   openCampaign: (campaign: Campaign) => void;
+  openLook: (look: FashionLook) => void;
 } | null>(null);
 
 export function useStorefront() {
@@ -46,19 +50,19 @@ export function useStorefront() {
 export function Wordmark({ hero = false }: { hero?: boolean }) {
   return (
     <span className={hero ? "wordmark wordmark--hero" : "wordmark"}>
-      <span className="wordmark-name">DanDee<span className="brand-period">.</span></span>
+      <span className="wordmark-name">{hero ? "Dandee" : "DanDee"}<span className="brand-period">.</span></span>
       <span className="wordmark-signature" data-text="Clothing">Clothing</span>
     </span>
   );
 }
 
-function Icon({ name }: { name: "search" | "bag" | "close" | "menu" }) {
+function Icon({ name }: { name: "close" | "menu" | "search" | "bag" }) {
   return (
     <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      {name === "search" && <><circle cx="10.8" cy="10.8" r="6.8" /><path d="m16 16 4.5 4.5" /></>}
-      {name === "bag" && <><path d="M5 7.5h14l1 13H4l1-13Z" /><path d="M8.5 8V6a3.5 3.5 0 0 1 7 0v2" /></>}
       {name === "close" && <path d="m5 5 14 14M19 5 5 19" />}
       {name === "menu" && <path d="M4 8h16M4 16h16" />}
+      {name === "search" && <><circle cx="10.8" cy="10.8" r="6.6" /><path d="m16 16 4.4 4.4" /></>}
+      {name === "bag" && <><path d="M5.5 8h13l1 12H4.5l1-12Z" /><path d="M8.5 8V6a3.5 3.5 0 0 1 7 0v2" /></>}
     </svg>
   );
 }
@@ -67,19 +71,21 @@ export function StorefrontShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const [panel, setPanel] = useState<Panel | null>(null);
   const [campaign, setCampaign] = useState<Campaign>("signature");
+  const [campaignOverride, setCampaignOverride] = useState<CampaignDetail | null>(null);
   const [query, setQuery] = useState("");
   const dialogRef = useRef<HTMLDialogElement>(null);
   const titleRef = useRef<HTMLHeadingElement>(null);
   const searchRef = useRef<HTMLInputElement>(null);
   const firstResultRef = useRef<HTMLAnchorElement>(null);
   const isPanelOpen = panel !== null;
-  const activeCampaign = campaigns[campaign];
+  const activeCampaign = campaignOverride ?? campaigns[campaign];
   const matches = searchDestinations(query);
   const mainId = pathname === "/" ? "main-home" : pathname === "/men" ? "main-men" : pathname === "/women" ? "main-women" : "main-not-found";
   const title = panel === "campaign" ? activeCampaign.title
     : panel === "story" ? "Made for the way you are."
     : panel === "bag" ? "Your bag"
-    : panel === "menu" ? "Explore DanDee" : "Find your expression.";
+    : panel === "search" ? "Search DanDee"
+    : "Explore DanDee";
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -114,28 +120,44 @@ export function StorefrontShell({ children }: { children: ReactNode }) {
     return () => window.removeEventListener("scroll", update);
   }, [overHero]);
 
-  function openCampaign(next: Campaign) { setCampaign(next); setPanel("campaign"); }
-  function openSearch() { setQuery(""); setPanel("search"); }
+  function openCampaign(next: Campaign) { setCampaignOverride(null); setCampaign(next); setPanel("campaign"); }
+  function openLook(look: FashionLook) {
+    setCampaignOverride({ title: `${look.name}.`, image: look.src, alt: look.alt, caption: "An individual point of view. The DanDee expression.", landscape: false });
+    setPanel("campaign");
+  }
   function close() { setPanel(null); }
+  function openSearch() { setQuery(""); setPanel("search"); }
   function current(href: string) { return pathname === href ? "page" as const : undefined; }
 
   return (
-    <StorefrontContext.Provider value={{ openStory: () => setPanel("story"), openCampaign }}>
+    <StorefrontContext.Provider value={{ openStory: () => setPanel("story"), openCampaign, openLook }}>
       <div id="page-top" />
       <a className="skip-link" href={`#${mainId}`}>Skip to content</a>
+      <aside className="announcement" aria-label="DanDee announcement">
+        <Link href="/#worlds">
+          <span>Considered style. For him. For her.</span>
+          <span className="announcement-action">Explore <span aria-hidden="true">↗</span></span>
+        </Link>
+      </aside>
       <div className={overHero ? "header-wrap header-wrap--over-hero" : "header-wrap"} data-scrolled={overHero ? scrolled : undefined}>
         <header className="header">
-          <nav className="desktop-nav" aria-label="Collections">
-            <Link className="nav-link" href="/#edit">The new edit</Link>
-            <Link className="nav-link" href="/men" aria-current={current("/men")}>Men</Link>
-            <Link className="nav-link" href="/women" aria-current={current("/women")}>Women</Link>
-          </nav>
-          <button className="icon-button mobile-menu" aria-label="Open navigation" aria-haspopup="dialog" aria-expanded={panel === "menu"} aria-controls="site-dialog" onClick={() => setPanel("menu")}><Icon name="menu" /></button>
-          <Link className="header-brand" href="/" aria-label="DanDee Clothing home"><Wordmark /></Link>
+          <div className="header-leading">
+            <nav className="desktop-nav" aria-label="Collections">
+              <Link className="nav-link" href="/men" aria-current={current("/men")}>Men</Link>
+              <Link className="nav-link" href="/women" aria-current={current("/women")}>Women</Link>
+            </nav>
+            <button className="icon-button mobile-menu" aria-label="Open navigation" aria-haspopup="dialog" aria-expanded={panel === "menu"} aria-controls="site-dialog" onClick={() => setPanel("menu")}><Icon name="menu" /></button>
+            <button className="icon-button mobile-search" aria-label="Search DanDee" aria-haspopup="dialog" aria-expanded={panel === "search"} aria-controls="site-dialog" onClick={openSearch}><Icon name="search" /></button>
+          </div>
+          <Link className="header-brand" href="/" aria-label="DanDee Clothing home">
+            <Image className="header-logo" src={navbarLogo} alt="" unoptimized loading="eager" />
+          </Link>
           <nav className="header-actions" aria-label="About and shopping">
-            <button className="nav-link story-link" aria-haspopup="dialog" onClick={() => setPanel("story")}>Our world</button>
-            <button className="icon-button search-button" aria-label="Search DanDee" aria-haspopup="dialog" aria-expanded={panel === "search"} aria-controls="site-dialog" onClick={openSearch}><Icon name="search" /></button>
-            <button className="bag-button" aria-label="Open bag, 0 items" aria-haspopup="dialog" aria-expanded={panel === "bag"} aria-controls="site-dialog" onClick={() => setPanel("bag")}><Icon name="bag" /><span className="bag-label">Bag</span><span className="bag-count">0</span></button>
+            <button className="nav-link header-about" aria-haspopup="dialog" aria-expanded={panel === "story"} aria-controls="site-dialog" onClick={() => setPanel("story")}>About</button>
+            <div className="header-tools">
+              <button className="icon-button desktop-search" aria-label="Search DanDee" aria-haspopup="dialog" aria-expanded={panel === "search"} aria-controls="site-dialog" onClick={openSearch}><Icon name="search" /></button>
+              <button className="icon-button" aria-label="Open shopping bag" aria-haspopup="dialog" aria-expanded={panel === "bag"} aria-controls="site-dialog" onClick={() => setPanel("bag")}><Icon name="bag" /></button>
+            </div>
           </nav>
         </header>
       </div>
@@ -153,7 +175,7 @@ export function StorefrontShell({ children }: { children: ReactNode }) {
           <a className="back-to-top" href="#page-top">Back to top <span aria-hidden="true">↑</span></a>
         </div>
       </footer>
-      <dialog id="site-dialog" ref={dialogRef} className={`brand-dialog ${panel === "campaign" ? "brand-dialog--campaign" : ""}`} aria-labelledby="panel-title" onCancel={(event) => { event.preventDefault(); close(); }} onClick={(event) => { if (event.target === event.currentTarget) close(); }}>
+      <dialog id="site-dialog" ref={dialogRef} className={`brand-dialog ${panel === "campaign" ? "brand-dialog--campaign" : ""}`} aria-labelledby="panel-title" onCancel={(event) => { event.preventDefault(); close(); }} onKeyDown={(event) => { if (event.key === "Escape") { event.preventDefault(); close(); } }} onClick={(event) => { if (event.target === event.currentTarget) close(); }}>
         <div className="dialog-content">
           <div className="dialog-top">
             <span className="eyebrow">DANDEE CLOTHING</span>
@@ -167,36 +189,36 @@ export function StorefrontShell({ children }: { children: ReactNode }) {
             <p className="story-signoff">Less ordinary. More you.</p>
             <Link className="primary-button" href="/#worlds" onClick={close}>Discover your world</Link>
           </div>}
-          {panel === "bag" && <div className="empty-bag">
-            <Icon name="bag" />
-            <p>A little room for<br />something extraordinary.</p>
-            <span>Your bag is currently empty.</span>
-            <Link className="primary-button" href="/#worlds" onClick={close}>Discover your world</Link>
+          {panel === "menu" && <nav className="mobile-panel-nav" aria-label="Mobile navigation">
+            <Link href="/men" aria-current={current("/men")} onClick={close}>Men</Link>
+            <Link href="/women" aria-current={current("/women")} onClick={close}>Women</Link>
+            <button onClick={() => setPanel("story")}>About</button>
+            <button onClick={openSearch}>Search</button>
+          </nav>}
+          {panel === "bag" && <div className="bag-panel">
+            <div className="bag-panel-icon" aria-hidden="true"><Icon name="bag" /></div>
+            <p>Your bag is empty.</p>
+            <span>Find something that feels like you.</span>
+            <div className="bag-collections">
+              <Link className="primary-button" href="/men" onClick={close}>Explore men</Link>
+              <Link className="text-button" href="/women" onClick={close}>Explore women <span aria-hidden="true">↗</span></Link>
+            </div>
           </div>}
           {panel === "search" && <div className="search-panel">
             <form role="search" onSubmit={(event) => { event.preventDefault(); firstResultRef.current?.focus(); }}>
               <label className="sr-only" htmlFor="brand-search">Search DanDee</label>
               <div className="search-input-wrap">
                 <Icon name="search" />
-                <input ref={searchRef} id="brand-search" type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search DanDee" aria-describedby="search-hint search-status" autoComplete="off" />
+                <input ref={searchRef} id="brand-search" type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search DanDee" aria-describedby="search-status" autoComplete="off" />
                 {query && <button type="button" className="icon-button" aria-label="Clear search" onClick={() => { setQuery(""); searchRef.current?.focus(); }}><Icon name="close" /></button>}
               </div>
             </form>
-            <p className="panel-footnote" id="search-hint">Explore the worlds, the campaign, and the edit.</p>
             <p className="search-status eyebrow" id="search-status" role="status">{query.trim() ? `${matches.length} ${matches.length === 1 ? "result" : "results"}` : "Explore DanDee"}</p>
             <div className="search-results">
               {matches.length ? matches.map((item, index) => <Link ref={index === 0 ? firstResultRef : undefined} key={item.href} href={item.href} onClick={close}><span>{item.title}<small>{item.description}</small></span><span aria-hidden="true">↗</span></Link>)
                 : <p>No results for “{query}”. Try “men”, “women”, or “campaign”.</p>}
             </div>
           </div>}
-          {panel === "menu" && <nav className="mobile-panel-nav" aria-label="Mobile navigation">
-            <Link href="/#edit" onClick={close}>The new edit</Link>
-            <Link href="/men" aria-current={current("/men")} onClick={close}>The world of men</Link>
-            <Link href="/women" aria-current={current("/women")} onClick={close}>The world of women</Link>
-            <Link href="/#campaign" onClick={close}>The campaign</Link>
-            <button onClick={() => setPanel("story")}>Our story</button>
-            <button onClick={openSearch}>Search</button>
-          </nav>}
           {panel === "campaign" && <div className="campaign-panel">
             <div className={`campaign-image ${activeCampaign.landscape ? "campaign-image--landscape" : ""}`}>
               <Image src={activeCampaign.image} alt={activeCampaign.alt} fill quality={90} sizes="(max-width: 600px) 90vw, 680px" />

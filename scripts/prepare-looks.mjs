@@ -1,5 +1,5 @@
 // Prepares the hero looks from images named look-<attire>.(png|webp) in public/images.
-// For each: a small alpha mask for the light sweep, the image ratio, and two cut positions that
+// For each: a reusable alpha mask, the image ratio, and two cut positions that
 // fall beside heads rather than through faces. Writes app/lib/looks.json, which the hero reads.
 // Runs before `next dev` and `next build`; safe to run any time: `node scripts/prepare-looks.mjs`.
 import { mkdir, readdir, writeFile } from "node:fs/promises";
@@ -11,6 +11,16 @@ const imageDir = process.env.LOOKS_DIR ?? path.join(root, "public/images");
 const outFile = process.env.LOOKS_OUT ?? path.join(root, "app/lib/looks.json");
 const maskDir = path.join(imageDir, "masks");
 const ORDER = ["corporate", "native", "vintage", "evening", "resort", "street"];
+const DETAILS = {
+  corporate: { alt: "A woman in chocolate tailoring and an ivory camisole beside a man in a charcoal suit and black knit." },
+  native: {
+    alt: "A woman in a champagne iro-and-buba with a sculptural gele beside a man in an embroidered oxblood agbada and fila cap.",
+    // Keep both headpieces intact; the automatic head detector cannot see the narrow gap between them.
+    cuts: [50, 78],
+  },
+  vintage: { alt: "A woman and man in tobacco suede jackets, cream and chocolate flared trousers, silk scarf detailing, and leather boots." },
+  evening: { alt: "A woman in a one-shoulder black velvet gown beside a man in a black satin-lapel tuxedo and bow tie." },
+};
 
 const titleCase = (slug) => slug.replace(/-/g, " ").replace(/^\w/, (c) => c.toUpperCase());
 const rank = (id) => {
@@ -71,7 +81,7 @@ for (const file of files) {
     continue;
   }
   const { data, info } = await sharp(source).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
-  const cuts = chooseCuts(topProfile(data, info.width, info.height, info.channels));
+  const cuts = DETAILS[id]?.cuts ?? chooseCuts(topProfile(data, info.width, info.height, info.channels));
 
   const maskName = `look-${id}-mask.webp`;
   const maskWidth = 400;
@@ -88,7 +98,7 @@ for (const file of files) {
     name,
     src: `/images/${file}`,
     mask: `/images/masks/${maskName}`,
-    alt: `The ${name.toLowerCase()} look from DanDee.`,
+    alt: DETAILS[id]?.alt ?? `The ${name.toLowerCase()} look from DanDee.`,
     ratio: Number((width / height).toFixed(4)),
     cuts,
   });
@@ -96,4 +106,4 @@ for (const file of files) {
 
 looks.sort((a, b) => rank(a.id) - rank(b.id) || a.id.localeCompare(b.id));
 await writeFile(outFile, `${JSON.stringify(looks, null, 2)}\n`);
-console.log(`prepare-looks: ${looks.length} look${looks.length === 1 ? "" : "s"} ready${looks.length ? `: ${looks.map((l) => `${l.name} [${l.cuts.join(", ")}]`).join(", ")}` : " (using the built-in stand-ins)"}.`);
+console.log(`prepare-looks: ${looks.length} look${looks.length === 1 ? "" : "s"} ready${looks.length ? `: ${looks.map((l) => `${l.name} [${l.cuts.join(", ")}]`).join(", ")}` : " (using the built-in looks)"}.`);

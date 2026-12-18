@@ -1,1 +1,50 @@
-[]
+[
+  {
+    "id": "corporate",
+    "name": "Corporate",
+    "src": "/images/look-corporate.webp",
+    "mask": "/images/masks/look-corporate-mask.webp",
+    "alt": "A woman in chocolate tailoring and an ivory camisole beside a man in a charcoal suit and black knit.",
+    "ratio": 0.6667,
+    "cuts": [
+      44,
+      76
+    ]
+  },
+  {
+    "id": "native",
+    "name": "Native",
+    "src": "/images/look-native.webp",
+    "mask": "/images/masks/look-native-mask.webp",
+    "alt": "A woman in a champagne iro-and-buba with a sculptural gele beside a man in an embroidered oxblood agbada and fila cap.",
+    "ratio": 0.6667,
+    "cuts": [
+      50,
+      78
+    ]
+  },
+  {
+    "id": "vintage",
+    "name": "Vintage",
+    "src": "/images/look-vintage.webp",
+    "mask": "/images/masks/look-vintage-mask.webp",
+    "alt": "A woman and man in tobacco suede jackets, cream and chocolate flared trousers, silk scarf detailing, and leather boots.",
+    "ratio": 0.6667,
+    "cuts": [
+      45,
+      77
+    ]
+  },
+  {
+    "id": "evening",
+    "name": "Evening",
+    "src": "/images/look-evening.webp",
+    "mask": "/images/masks/look-evening-mask.webp",
+    "alt": "A woman in a one-shoulder black velvet gown beside a man in a black satin-lapel tuxedo and bow tie.",
+    "ratio": 0.6667,
+    "cuts": [
+      45,
+      73
+    ]
+  }
+]
