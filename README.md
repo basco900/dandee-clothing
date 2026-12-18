@@ -1,36 +1,34 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# DanDee Clothing
 
-## Getting Started
+A Next.js storefront for DanDee Clothing.
 
-First, run the development server:
+## Local development
 
-```bash
+Use Node.js 22 (also specified in `.nvmrc` and `package.json`):
+
+```sh
+nvm use
+npm ci
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3006](http://localhost:3006).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Deploy with Dokploy / Nixpacks
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- Install command: `npm ci`
+- Build command: `npm run build`
+- Start command: `npm run start`
+- Node.js version: **22**. Nixpacks reads `engines.node` from `package.json`. If the application already sets `NIXPACKS_NODE_VERSION`, set it to `22`; environment overrides take precedence.
+- Container/domain target port: **3000**, the default for `next start`. If you set `PORT`, use that same port in Dokploy's domain configuration. The development port (3006) does not set the production port.
 
-## Learn More
+Commit and push `package.json`, `package-lock.json`, and `.nvmrc` together, then redeploy.
 
-To learn more about Next.js, take a look at the following resources:
+The `prebuild` script prepares optional hero look images using `sharp`, which is a direct dependency. Keep build-time development dependencies enabled: the Next.js build uses TypeScript and the Tailwind loader. Nixpacks enables these by default.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Checks
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```sh
+npm run lint
+npm run build
+```
