@@ -56,18 +56,8 @@ html:has(.cs), html:has(.cs) body { background: #0b0b0a; color-scheme: dark; }
   background: linear-gradient(140deg, #e8d4aa, #c4a575 45%, #927043);
   mask: url("/brand/dandee-mark-mask.png") center / contain no-repeat;
 }
-.cs-eyebrow {
-  margin: clamp(28px, 5svh, 56px) 0 0;
-  color: #b5a38a;
-  font-size: 9px;
-  font-weight: 500;
-  line-height: 1.5;
-  letter-spacing: .28em;
-  text-transform: uppercase;
-  animation: cs-reveal 1.2s cubic-bezier(.16, 1, .3, 1) .1s both;
-}
 .cs-title {
-  margin: 20px 0 0;
+  margin: clamp(28px, 5svh, 56px) 0 0;
   font-family: var(--font-manrope), Arial, sans-serif;
   font-size: clamp(48px, min(8.6vw, 12svh), 134px);
   font-weight: 600;
@@ -96,6 +86,10 @@ html:has(.cs), html:has(.cs) body { background: #0b0b0a; color-scheme: dark; }
 }
 .cs-rule { width: 28px; height: 1px; margin-top: 28px; background: #c4a57566; }
 .cs-audience { margin: 18px 0 0; color: #b5a38a; font-size: 9px; line-height: 1.6; letter-spacing: .18em; text-transform: uppercase; }
+.cs-socials { display: flex; align-items: center; justify-content: center; gap: 12px; margin-top: 22px; animation: cs-reveal 1.4s cubic-bezier(.16, 1, .3, 1) .4s both; }
+.cs-social { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border: 1px solid #d6c7af24; border-radius: 50%; color: #c7beaf; transition: color .2s ease, border-color .2s ease, background-color .2s ease; }
+.cs-social:hover { color: #e1cba8; border-color: #c4a57580; background: #c4a5750d; }
+.cs-social:focus-visible { outline: 1px solid var(--cs-gold); outline-offset: 5px; }
 
 /* Live type runs into the lower screen edge, rather than being part of the logo asset. */
 .cs-foot { position: relative; height: var(--cs-name-band); }
@@ -114,22 +108,11 @@ html:has(.cs), html:has(.cs) body { background: #0b0b0a; color-scheme: dark; }
   background: linear-gradient(180deg, #b8afa538, #b8afa519 58%, #b8afa505);
   -webkit-background-clip: text;
   background-clip: text;
-  -webkit-text-stroke: 1px #d6c7af20;
+  filter: drop-shadow(0 -1px 0 #d6c7af16);
   color: transparent;
   animation: cs-reveal 1.8s cubic-bezier(.16, 1, .3, 1) .25s both;
 }
-.cs-brand-dot { color: #c4a57548; -webkit-text-stroke: 0; }
-.cs-brand-signature {
-  position: absolute;
-  right: 8vw;
-  top: 2%;
-  color: #b49b76;
-  font-family: var(--font-fashion-serif), Georgia, serif;
-  font-size: clamp(28px, 4.7vw, 82px);
-  font-style: italic;
-  line-height: 1;
-  animation: cs-reveal 1.8s cubic-bezier(.16, 1, .3, 1) .35s both;
-}
+.cs-brand-dot { color: #c4a57548; }
 .cs-legal {
   position: absolute;
   z-index: 1;
@@ -147,20 +130,19 @@ html:has(.cs), html:has(.cs) body { background: #0b0b0a; color-scheme: dark; }
 
 @keyframes cs-reveal { from { opacity: 0; transform: translateY(10px); } }
 @media (max-width: 600px) {
+  .cs { --cs-name-band: calc(19vw + 52px + env(safe-area-inset-bottom, 0px)); }
   .cs-center { padding-block: max(32px, env(safe-area-inset-top, 0px)) 36px; }
   .cs-mark { width: 44px; }
-  .cs-eyebrow { margin-top: 36px; }
-  .cs-title { margin-top: 20px; font-size: clamp(40px, 12.5vw, 70px); }
+  .cs-title { margin-top: 36px; font-size: clamp(40px, 12.5vw, 70px); }
   .cs-message { margin-top: 24px; font-size: 12px; }
   .cs-horizon { width: 190vw; height: 140vw; left: -45%; top: 28%; }
-  .cs-brand-signature { top: 2%; right: 7vw; font-size: 7vw; }
+  .cs-brand-name { bottom: max(44px, calc(env(safe-area-inset-bottom, 0px) + 28px)); translate: -50% 0; }
   .cs-legal { font-size: 8px; letter-spacing: .12em; }
 }
 @media (max-height: 650px) {
   .cs-center { padding-block: max(20px, env(safe-area-inset-top, 0px)) 24px; }
   .cs-mark { width: 36px; }
-  .cs-eyebrow { margin-top: 24px; }
-  .cs-title { margin-top: 14px; }
+  .cs-title { margin-top: 24px; }
   .cs-message { margin-top: 18px; }
   .cs-rule { margin-top: 20px; }
   .cs-audience { margin-top: 14px; }
