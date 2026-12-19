@@ -1,10 +1,12 @@
 # DanDee homepage
 
+The storefront now lives at `/home`, with `/home/men` and `/home/women` beneath it. The public root is the separate, minimal coming-soon page. See `docs/coming-soon.md` for its composition and route notes.
+
 The selected directions now form a single homepage, in order:
 
 1. Hero: centered backgroundless models in front of the oversized DanDee wordmark, with an architectural stone backdrop and the existing look switcher.
 2. Nocturne: the full-bleed campaign chapter.
-3. Worlds: category entrances linking to `/men` and `/women`.
+3. Worlds: category entrances linking to `/home/men` and `/home/women`.
 4. Editorial: the DanDee edit and brand story.
 
 The comparison controls and Maison direction have been removed. The page uses one shared navigation, footer, material palette, and type system. Only the leading image is preloaded on each route; lower-page photography loads lazily. Hero images retain their natural proportions on phones and desktop.

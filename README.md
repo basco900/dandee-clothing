@@ -14,6 +14,8 @@ npm run dev
 
 Open [http://localhost:3006](http://localhost:3006).
 
+The public root (`/`) is the coming-soon page. The original storefront is at `/home`, with category pages at `/home/men` and `/home/women`. Former category URLs redirect to their new locations. Navbar, footer, search results, and category links all stay within `/home`.
+
 ## Deploy with Dokploy / Nixpacks
 
 - Install command: `npm ci`

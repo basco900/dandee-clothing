@@ -80,7 +80,7 @@ export function StorefrontShell({ children }: { children: ReactNode }) {
   const isPanelOpen = panel !== null;
   const activeCampaign = campaignOverride ?? campaigns[campaign];
   const matches = searchDestinations(query);
-  const mainId = pathname === "/" ? "main-home" : pathname === "/men" ? "main-men" : pathname === "/women" ? "main-women" : "main-not-found";
+  const mainId = pathname === "/home" ? "main-home" : pathname === "/home/men" ? "main-men" : pathname === "/home/women" ? "main-women" : "main-not-found";
   const title = panel === "campaign" ? activeCampaign.title
     : panel === "story" ? "Made for the way you are."
     : panel === "bag" ? "Your bag"
@@ -110,7 +110,7 @@ export function StorefrontShell({ children }: { children: ReactNode }) {
   }, [panel]);
 
   // On the homepage the header sits on the hero; it turns to glass once the page scrolls.
-  const overHero = pathname === "/";
+  const overHero = pathname === "/home";
   const [scrolled, setScrolled] = useState(false);
   useEffect(() => {
     if (!overHero) return;
@@ -134,7 +134,7 @@ export function StorefrontShell({ children }: { children: ReactNode }) {
       <div id="page-top" />
       <a className="skip-link" href={`#${mainId}`}>Skip to content</a>
       <aside className="announcement" aria-label="DanDee announcement">
-        <Link href="/#worlds">
+        <Link href="/home#worlds">
           <span>Considered style. For him. For her.</span>
           <span className="announcement-action">Explore <span aria-hidden="true">↗</span></span>
         </Link>
@@ -143,13 +143,13 @@ export function StorefrontShell({ children }: { children: ReactNode }) {
         <header className="header">
           <div className="header-leading">
             <nav className="desktop-nav" aria-label="Collections">
-              <Link className="nav-link" href="/men" aria-current={current("/men")}>Men</Link>
-              <Link className="nav-link" href="/women" aria-current={current("/women")}>Women</Link>
+              <Link className="nav-link" href="/home/men" aria-current={current("/home/men")}>Men</Link>
+              <Link className="nav-link" href="/home/women" aria-current={current("/home/women")}>Women</Link>
             </nav>
             <button className="icon-button mobile-menu" aria-label="Open navigation" aria-haspopup="dialog" aria-expanded={panel === "menu"} aria-controls="site-dialog" onClick={() => setPanel("menu")}><Icon name="menu" /></button>
             <button className="icon-button mobile-search" aria-label="Search DanDee" aria-haspopup="dialog" aria-expanded={panel === "search"} aria-controls="site-dialog" onClick={openSearch}><Icon name="search" /></button>
           </div>
-          <Link className="header-brand" href="/" aria-label="DanDee Clothing home">
+          <Link className="header-brand" href="/home" aria-label="DanDee Clothing home">
             <Image className="header-logo" src={navbarLogo} alt="" unoptimized loading="eager" />
           </Link>
           <nav className="header-actions" aria-label="About and shopping">
@@ -163,12 +163,12 @@ export function StorefrontShell({ children }: { children: ReactNode }) {
       </div>
       {children}
       <footer className="site-footer">
-        <Link className="footer-brand" href="/" aria-label="DanDee Clothing home"><Wordmark /></Link>
+        <Link className="footer-brand" href="/home" aria-label="DanDee Clothing home"><Wordmark /></Link>
         <p>Less ordinary. <em>More you.</em></p>
         <div className="footer-bottom">
           <nav aria-label="Footer">
-            <Link href="/men" aria-current={current("/men")}>Men</Link>
-            <Link href="/women" aria-current={current("/women")}>Women</Link>
+            <Link href="/home/men" aria-current={current("/home/men")}>Men</Link>
+            <Link href="/home/women" aria-current={current("/home/women")}>Women</Link>
             <button onClick={() => setPanel("story")}>Our story</button>
           </nav>
           <span>© 2026 DanDee Clothing</span>
@@ -187,11 +187,11 @@ export function StorefrontShell({ children }: { children: ReactNode }) {
             <p>DanDee is an expression of individuality. A belief that the best thing you can wear is a little of yourself.</p>
             <p>Bold silhouettes. Quiet confidence. Clothes that make room for your character.</p>
             <p className="story-signoff">Less ordinary. More you.</p>
-            <Link className="primary-button" href="/#worlds" onClick={close}>Discover your world</Link>
+            <Link className="primary-button" href="/home#worlds" onClick={close}>Discover your world</Link>
           </div>}
           {panel === "menu" && <nav className="mobile-panel-nav" aria-label="Mobile navigation">
-            <Link href="/men" aria-current={current("/men")} onClick={close}>Men</Link>
-            <Link href="/women" aria-current={current("/women")} onClick={close}>Women</Link>
+            <Link href="/home/men" aria-current={current("/home/men")} onClick={close}>Men</Link>
+            <Link href="/home/women" aria-current={current("/home/women")} onClick={close}>Women</Link>
             <button onClick={() => setPanel("story")}>About</button>
             <button onClick={openSearch}>Search</button>
           </nav>}
@@ -200,8 +200,8 @@ export function StorefrontShell({ children }: { children: ReactNode }) {
             <p>Your bag is empty.</p>
             <span>Find something that feels like you.</span>
             <div className="bag-collections">
-              <Link className="primary-button" href="/men" onClick={close}>Explore men</Link>
-              <Link className="text-button" href="/women" onClick={close}>Explore women <span aria-hidden="true">↗</span></Link>
+              <Link className="primary-button" href="/home/men" onClick={close}>Explore men</Link>
+              <Link className="text-button" href="/home/women" onClick={close}>Explore women <span aria-hidden="true">↗</span></Link>
             </div>
           </div>}
           {panel === "search" && <div className="search-panel">

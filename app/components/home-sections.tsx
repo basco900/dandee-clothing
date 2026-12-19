@@ -80,7 +80,7 @@ export default function HomeSections() {
         <div className="worlds-grid">
           <Link
             className="world-card world-card--men"
-            href="/men"
+            href="/home/men"
             aria-label="Enter the world of men"
           >
             <div className="world-card-image" aria-hidden="true">
@@ -102,7 +102,7 @@ export default function HomeSections() {
           </Link>
           <Link
             className="world-card world-card--women"
-            href="/women"
+            href="/home/women"
             aria-label="Enter the world of women"
           >
             <div className="world-card-image" aria-hidden="true">

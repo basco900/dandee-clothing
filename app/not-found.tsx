@@ -8,7 +8,7 @@ export default function NotFound() {
       <p>This page couldn’t be found. There’s still a world of DanDee to discover.</p>
       <div className="hero-actions">
         <Link className="primary-button" href="/">Return home</Link>
-        <Link className="text-button" href="/#worlds">Explore the worlds</Link>
+        <Link className="text-button" href="/home">Explore DanDee</Link>
       </div>
     </main>
   );

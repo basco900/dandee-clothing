@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import WorldPage from "../components/world-page";
+import WorldPage from "../../components/world-page";
 
 export const metadata: Metadata = {
   title: "The World of Men — DanDee Clothing",

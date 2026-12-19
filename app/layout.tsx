@@ -1,8 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Cormorant_Garamond, Geist, Manrope } from "next/font/google";
 import "./globals.css";
-import "./homepage.css";
-import { StorefrontShell } from "./components/storefront-shell";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -48,9 +46,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="en"
       className={`${geistSans.variable} ${manrope.variable} ${cormorant.variable}`}
     >
-      <body>
-        <StorefrontShell>{children}</StorefrontShell>
-      </body>
+      <body>{children}</body>
     </html>
   );
 }

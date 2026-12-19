@@ -13,7 +13,7 @@ export default function WorldPage({ world }: { world: "men" | "women" }) {
       <section className="world-detail" aria-labelledby={`${world}-title`}>
         <div className="world-detail-content">
           <nav className="breadcrumb" aria-label="Breadcrumb">
-            <Link href="/">Home</Link>
+            <Link href="/home">Home</Link>
             <span aria-hidden="true">/</span>
             <span aria-current="page">{isMen ? "Men" : "Women"}</span>
           </nav>
@@ -34,7 +34,7 @@ export default function WorldPage({ world }: { world: "men" | "women" }) {
             <a href={`#${world}-editorial`} className="primary-button">
               Explore the expression
             </a>
-            <Link href={`/${other}`} className="text-button">
+            <Link href={`/home/${other}`} className="text-button">
               The world of {other}
             </Link>
           </div>
